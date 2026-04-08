@@ -1,0 +1,216 @@
+class AbstractCursor:
+    """Абстрактный курсор для работы с базой данных."""
+    pass
+
+class AbstractDatabase:
+    """Класс для работы с базой данных."""
+
+    def __init__(self, connection_string: str) -> None:
+        """
+        Инициализация экземпляра базы данных.
+        Соединение устанавливается сразу при создании объекта.
+
+        :param connection_string: Параметры подключения к базе данных.
+        """
+        pass
+
+    def __enter__(self) -> AbstractDatabase:
+        """Вход в контекстный менеджер — переиспользует уже открытое соединение."""
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        """
+        Выход из контекстного менеджера — при ошибке откатывает транзакцию 
+        и, в любом случае, закрывает соединение.
+        """
+        pass
+
+    def connect(self) -> None:
+        """Устанавливает соединение с базой данных и создаёт курсор."""
+        pass
+
+    def disconnect(self) -> None:
+        """Закрывает курсор и соединение с базой данных."""
+        pass
+
+    def commit(self) -> None:
+        """Фиксирует текущую транзакцию."""
+        pass
+
+    def rollback(self) -> None:
+        """Откатывает текущую транзакцию."""
+        pass
+
+    def execute(self, query: str, params: tuple = ()) -> AbstractCursor:
+        """
+        Выполняет произвольный SQL-запрос.
+
+        :param query: SQL-запрос.
+        :param params: Параметры для подстановки в запрос.
+        :return: Курсор с результатом выполнения.
+        """
+        pass
+
+    def executemany(self, query: str, params_list: list[tuple]) -> AbstractCursor:
+        """
+        Выполняет SQL-запрос для каждого набора параметров из списка.
+
+        :param query: SQL-запрос.
+        :param params_list: Список кортежей с параметрами.
+        :return: Курсор с результатом выполнения.
+        """
+        pass
+
+    def executescript(self, script: str) -> AbstractCursor:
+        """
+        Выполняет SQL-скрипт целиком (несколько команд через точку с запятой).
+
+        :param script: SQL-скрипт.
+        :return: Курсор с результатом выполнения.
+        """
+        pass
+
+    # ── CRUD-операции ──
+
+    def create_table(self, table: str, columns: dict[str, str], if_not_exists: bool = True) -> None:
+        """
+        Создаёт таблицу в базе данных.
+
+        :param table: Имя таблицы.
+        :param columns: Словарь {имя_столбца: тип_и_ограничения}.
+        :param if_not_exists: Добавлять ли «IF NOT EXISTS».
+        """
+        pass
+
+    def drop_table(self, table: str, if_exists: bool = True) -> None:
+        """
+        Удаляет таблицу из базы данных.
+
+        :param table: Имя таблицы.
+        :param if_exists: Добавлять ли «IF EXISTS».
+        """
+        pass
+
+    def insert(self, table: str, data: dict[str, Any]) -> int:
+        """
+        Вставляет одну запись в таблицу.
+
+        :param table: Имя таблицы.
+        :param data: Словарь {имя_столбца: значение}.
+        :return: rowid вставленной записи.
+        """
+        pass
+
+    def insert_many(self, table: str, columns: list[str], rows: list[tuple]) -> int:
+        """
+        Вставляет несколько записей в таблицу за один вызов.
+
+        :param table: Имя таблицы.
+        :param columns: Список имён столбцов.
+        :param rows: Список кортежей со значениями.
+        :return: Количество вставленных строк.
+        """
+        pass
+
+    def fetch_one(self, table: str, columns: str = "*", where: str = "",
+                  params: tuple = ()) -> dict[str, Any] | None:
+        """
+        Возвращает одну запись из таблицы.
+
+        :param table: Имя таблицы.
+        :param columns: Столбцы для выборки (по умолчанию все).
+        :param where: Условие WHERE (без ключевого слова WHERE).
+        :param params: Параметры для подстановки в условие.
+        :return: Словарь с данными записи или None.
+        """
+        pass
+
+    def fetch_all(self, table: str, columns: str = "*", where: str = "",
+                  params: tuple = (), order_by: str = "",
+                  limit: int | None = None, offset: int | None = None) -> list[dict[str, Any]]:
+        """
+        Возвращает все записи из таблицы, удовлетворяющие условию.
+
+        :param table: Имя таблицы.
+        :param columns: Столбцы для выборки.
+        :param where: Условие WHERE (без ключевого слова WHERE).
+        :param params: Параметры для подстановки.
+        :param order_by: Порядок сортировки (например, «name ASC»).
+        :param limit: Максимальное количество записей.
+        :param offset: Сдвиг (пропустить первые N записей).
+        :return: Список словарей с данными.
+        """
+        pass
+
+    def update(self, table: str, data: dict[str, Any], where: str, params: tuple = ()) -> int:
+        """
+        Обновляет записи в таблице.
+
+        :param table: Имя таблицы.
+        :param data: Словарь {столбец: новое_значение}.
+        :param where: Условие WHERE (без ключевого слова WHERE).
+        :param params: Дополнительные параметры для условия WHERE.
+        :return: Количество затронутых строк.
+        """
+        pass
+
+    def delete(self, table: str, where: str, params: tuple = ()) -> int:
+        """
+        Удаляет записи из таблицы по условию.
+
+        :param table: Имя таблицы.
+        :param where: Условие WHERE (без ключевого слова WHERE).
+        :param params: Параметры для подстановки.
+        :return: Количество удалённых строк.
+        """
+        pass
+
+    def count(self, table: str, where: str = "", params: tuple = ()) -> int:
+        """
+        Возвращает количество записей в таблице.
+
+        :param table: Имя таблицы.
+        :param where: Условие WHERE.
+        :param params: Параметры для подстановки.
+        :return: Количество записей.
+        """
+        pass
+
+    def exists(self, table: str, where: str, params: tuple = ()) -> bool:
+        """
+        Проверяет, существует ли хотя бы одна запись по условию.
+
+        :param table: Имя таблицы.
+        :param where: Условие WHERE.
+        :param params: Параметры для подстановки.
+        :return: True, если запись найдена.
+        """
+        pass
+
+    # ── Информация о схеме ──
+
+    def get_tables(self) -> list[str]:
+        """
+        Возвращает список всех таблиц в базе данных.
+
+        :return: Список имён таблиц.
+        """
+        pass
+
+    def get_table_info(self, table: str) -> list[dict[str, Any]]:
+        """
+        Возвращает информацию о столбцах таблицы.
+
+        :param table: Имя таблицы.
+        :return: Список словарей с информацией о каждом столбце.
+        """
+        pass
+
+    def table_exists(self, table: str) -> bool:
+        """
+        Проверяет, существует ли таблица в базе данных.
+
+        :param table: Имя таблицы.
+        :return: True, если таблица существует.
+        """
+        pass
