@@ -93,19 +93,19 @@ cp .env.example .env
 2. Запуск SQLite-примера:
 
 ```bash
-python sqlite_example.py
+uv run sqlite_example.py
 ```
 
 3. Запуск PostgreSQL-примера:
 
 ```bash
-python postresql_example.py
+uv run postresql_example.py
 ```
 
 4. Запуск скрипта по заданию:
 
 ```bash
-python main.py
+uv run main.py
 ```
 
 ## Особенности реализации
